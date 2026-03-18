@@ -85,3 +85,27 @@ class HistoryResponse(BaseModel):
     items: List[HistoryItem]
     total: int
 
+
+# === Локальные данные ===
+
+class DataFileInfo(BaseModel):
+    """Информация о файле в data/"""
+    name: str
+    type: str  # "text" | "image"
+    size_kb: float
+
+
+class DataFilesResponse(BaseModel):
+    """Список файлов в data/"""
+    files: List[DataFileInfo]
+    total: int
+
+
+class DataLoadResponse(BaseModel):
+    """Содержимое файла из data/"""
+    success: bool
+    filename: str
+    content: Optional[str] = None  # текст или base64 для изображений
+    mime_type: Optional[str] = None
+    error: Optional[str] = None
+

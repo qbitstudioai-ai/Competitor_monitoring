@@ -7,6 +7,10 @@ import subprocess
 import shutil
 from pathlib import Path
 
+# Фикс кодировки для Windows консоли
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8")
+
 
 def build_exe():
     """Собрать .exe файл"""

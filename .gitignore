@@ -8,6 +8,9 @@ venv/
 ENV/
 env/
 
+# Secrets
+.env
+
 # IDE
 .idea/
 .vscode/

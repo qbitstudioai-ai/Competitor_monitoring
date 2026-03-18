@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     # История
     history_file: str = "history.json"
     max_history_items: int = 10
+
+    # Локальные данные
+    data_dir: str = "data"
     
     # Парсер
     parser_timeout: int = 10

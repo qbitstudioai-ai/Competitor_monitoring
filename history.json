@@ -1,5 +1,33 @@
 [
   {
+    "id": "bcd421af-1cca-4036-8bb1-8526acfab5a1",
+    "timestamp": "2026-03-18T06:50:54.207789",
+    "request_type": "parse",
+    "request_summary": "URL: https://stoller.su/?ysclid=mmvhyzv4f5910731528",
+    "response_summary": "Сайт компании Stoller имеет современный дизайн и четкую навигацию, что способствует удобству пользов"
+  },
+  {
+    "id": "ee9a866e-15fc-4715-8079-feef127fbf0c",
+    "timestamp": "2026-03-17T15:19:24.503849",
+    "request_type": "image",
+    "request_summary": "Изображение: Screenshot_12.jpg",
+    "response_summary": "На изображении представлены три упаковки строительной смеси 'Волма-Слой', 'Волма-Слой Титан' и 'Волма-Слой Ультра'. Упаковки имеют яркий синий цвет с белыми и зелеными надписями, что делает их заметны"
+  },
+  {
+    "id": "b83e8031-c816-4110-a1dd-b640285bd4eb",
+    "timestamp": "2026-03-17T15:17:09.733765",
+    "request_type": "parse",
+    "request_summary": "URL: https://volma.ru",
+    "response_summary": "Сайт компании ВОЛМА имеет современные визуальные элементы и хорошую навигацию, однако нуждается в оп"
+  },
+  {
+    "id": "22f13bfa-92a2-4521-83f7-a569e6994461",
+    "timestamp": "2026-03-17T15:09:43.051632",
+    "request_type": "parse",
+    "request_summary": "URL: https://pulsarm.ru",
+    "response_summary": "Сайт компании Пульсар обладает современным дизайном и удобной навигацией, однако требует улучшений в"
+  },
+  {
     "id": "f168066d-21bb-45d7-beed-be63ba35b31d",
     "timestamp": "2025-12-05T11:50:01.282016",
     "request_type": "parse",

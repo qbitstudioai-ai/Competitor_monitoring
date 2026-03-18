@@ -62,6 +62,8 @@ http://localhost:8000
 | POST | `/parse_demo` | Парсинг и анализ сайта по URL |
 | GET | `/history` | Получение истории запросов |
 | DELETE | `/history` | Очистка истории запросов |
+| GET | `/data/files` | Список файлов в папке data/ |
+| GET | `/data/load/{filename}` | Загрузка файла из data/ (текст или base64 изображения) |
 | GET | `/health` | Проверка работоспособности |
 | GET | `/docs` | Swagger UI документация |
 | GET | `/redoc` | ReDoc документация |

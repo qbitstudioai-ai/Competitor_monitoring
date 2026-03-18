@@ -5,6 +5,7 @@
 import base64
 import time
 import logging
+from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -19,7 +20,10 @@ from backend.models.schemas import (
     ParseDemoRequest,
     ParseDemoResponse,
     ParsedContent,
-    HistoryResponse
+    HistoryResponse,
+    DataFilesResponse,
+    DataFileInfo,
+    DataLoadResponse,
 )
 from backend.services.openai_service import openai_service
 from backend.services.parser_service import parser_service
@@ -333,6 +337,98 @@ async def clear_history():
     history_service.clear_history()
     logger.info("  ✓ История очищена")
     return {"success": True, "message": "История очищена"}
+
+
+# === Локальные данные (data/) ===
+
+def _get_data_dir() -> Path:
+    """Путь к папке data/"""
+    data_dir = Path(settings.data_dir)
+    if not data_dir.is_absolute():
+        data_dir = Path.cwd() / data_dir
+    data_dir.mkdir(parents=True, exist_ok=True)
+    return data_dir
+
+
+def _safe_data_path(filename: str) -> Path:
+    """Проверка пути — защита от path traversal"""
+    data_dir = _get_data_dir()
+    file_path = (data_dir / filename).resolve()
+    if not str(file_path).startswith(str(data_dir.resolve())):
+        raise HTTPException(status_code=403, detail="Доступ запрещён")
+    return file_path
+
+
+TEXT_EXTENSIONS = {".txt"}
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+IMAGE_MIME = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+    ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp",
+}
+
+
+@app.get("/data/files", response_model=DataFilesResponse)
+async def list_data_files():
+    """
+    Список файлов в папке data/
+    """
+    data_dir = _get_data_dir()
+    files = []
+    for f in data_dir.iterdir():
+        if f.is_file() and not f.name.startswith("."):
+            ext = f.suffix.lower()
+            if ext in TEXT_EXTENSIONS:
+                file_type = "text"
+            elif ext in IMAGE_EXTENSIONS:
+                file_type = "image"
+            else:
+                continue
+            files.append(DataFileInfo(
+                name=f.name,
+                type=file_type,
+                size_kb=round(f.stat().st_size / 1024, 1),
+            ))
+    return DataFilesResponse(files=files, total=len(files))
+
+
+@app.get("/data/load/{filename}", response_model=DataLoadResponse)
+async def load_data_file(filename: str):
+    """
+    Загрузить содержимое файла из папки data/
+    """
+    file_path = _safe_data_path(filename)
+    if not file_path.exists():
+        return DataLoadResponse(success=False, filename=filename, error="Файл не найден")
+    ext = file_path.suffix.lower()
+    try:
+        if ext in TEXT_EXTENSIONS:
+            content = file_path.read_text(encoding="utf-8")
+            return DataLoadResponse(
+                success=True,
+                filename=filename,
+                content=content,
+                mime_type="text/plain",
+            )
+        elif ext in IMAGE_EXTENSIONS:
+            content = file_path.read_bytes()
+            return DataLoadResponse(
+                success=True,
+                filename=filename,
+                content=base64.b64encode(content).decode("utf-8"),
+                mime_type=IMAGE_MIME.get(ext, "image/jpeg"),
+            )
+        else:
+            return DataLoadResponse(
+                success=False,
+                filename=filename,
+                error=f"Неподдерживаемый тип: {ext}",
+            )
+    except Exception as e:
+        return DataLoadResponse(
+            success=False,
+            filename=filename,
+            error=str(e),
+        )
 
 
 @app.get("/health")
